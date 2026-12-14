@@ -1,5 +1,18 @@
 {
   "updated": "2026-12-14",
-  "licenseEnforced": false,
-  "users": []
+  "licenseEnforced": true,
+  "users": [
+    {
+      "code": "X9B8-7Q96",
+      "enabled": true,
+      "expires": "2026-12-15",
+      "views": null
+    },
+    {
+      "code": "C28T-ZNCA",
+      "enabled": true,
+      "expires": "2026-12-15",
+      "views": null
+    }
+  ]
 }
