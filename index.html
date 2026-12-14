@@ -292,16 +292,75 @@ header,.top,#top{padding-top:max(env(safe-area-inset-top),0px)}
 #wsheet .ws-bg{position:absolute;inset:0;background:rgba(10,12,40,.45)}
 #wsheet .ws-box{position:absolute;left:0;right:0;bottom:0;background:var(--panel,#fff);color:var(--ink,#111);border-radius:18px 18px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
 #wsheet h3{margin:0 0 6px;overflow-wrap:anywhere}#wsheet .acts{margin-top:12px}
-</style><style>html{visibility:hidden}#wizgate{visibility:visible;position:fixed;inset:0;z-index:99999;background:#1c1f4a;display:grid;place-items:center;padding:20px}.wg-box{background:#fff;color:#1c1f4a;border-radius:16px;padding:28px 26px;max-width:360px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35)}.wg-box h2{margin:0 0 6px}.wg-msg{margin:0 0 16px;color:#555;font-size:14px}.wg-field{display:block;font-size:13px;color:#555;margin-bottom:14px}.wg-field input{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid #ccc;border-radius:10px;font-size:16px;box-sizing:border-box}.wg-btn{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:11px;border-radius:10px;font-weight:600;cursor:pointer;margin-top:4px}.wg-pri{background:#4B2C91;color:#fff}.wg-or{text-align:center;color:#888;font-size:12px;margin:10px 0}.wg-err{color:#b3261e;font-size:13px;margin-top:10px}.wg-ask{margin-top:18px;padding-top:16px;border-top:1px solid #eee;font-size:13px}.wg-ask .wg-btn{margin-top:8px}</style><script>window.WIZ_WEB={"version": "1.67.0", "pcloudClientId": "", "googleClientId": "", "msClientId": "", "rootName": "", "gate": {"salt": "f0af745ade34758b9f252b8757f9d110", "hash": "e0c2444c20e804838882a542fa336678ebf6a561ce8819d97f29e9e87f6826da"}}</script><script>/* Wizness Web – einfache, serverlose Zugangssperre vor der eigentlichen App (Vorstufe-Schutz für die
-   Beta-Testphase, s. Betriebsanleitung). Kein eigener Server: das Passwort wird nur als gesalzener
+</style><style>html{visibility:hidden}#wizgate{visibility:visible;position:fixed;inset:0;z-index:99999;background:#1c1f4a;display:grid;place-items:center;padding:20px}.wg-box{background:#fff;color:#1c1f4a;border-radius:16px;padding:28px 26px;max-width:360px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35)}.wg-box h2{margin:0 0 6px}.wg-msg{margin:0 0 16px;color:#555;font-size:14px}.wg-field{display:block;font-size:13px;color:#555;margin-bottom:14px}.wg-field input{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid #ccc;border-radius:10px;font-size:16px;box-sizing:border-box}.wg-btn{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:11px;border-radius:10px;font-weight:600;cursor:pointer;margin-top:4px}.wg-pri{background:#4B2C91;color:#fff}.wg-or{text-align:center;color:#888;font-size:12px;margin:10px 0}.wg-err{color:#b3261e;font-size:13px;margin-top:10px}.wg-ask{margin-top:18px;padding-top:16px;border-top:1px solid #eee;font-size:13px}.wg-ask .wg-btn{margin-top:8px}</style><script>window.WIZ_WEB={"version": "1.69.1", "pcloudClientId": "", "googleClientId": "", "msClientId": "", "rootName": "", "gate": {"salt": "2ab1c29bc065241601eea0519083a047", "hash": "62f046af423e1ced03793129317570a1664c1ac13976d632c3737bb159285065"}}</script><script>/* Wizness Web – einfache, serverlose Zugangssperre vor der eigentlichen App (Vorstufe-Schutz für die
+   Beta-Testphase, s. Betriebsanleitung). Kein eigener Server: das Master-Passwort wird nur als gesalzener
    SHA-256-Hash im Build mitgeliefert (window.WIZ_WEB.gate), ein Gerät kann sich zusätzlich einen
    Passkey (Face ID/Touch ID/Windows Hello, Plattform-Authenticator) einrichten – Public Key liegt dann
    nur lokal in diesem Browser (localStorage), die Signaturprüfung läuft komplett im Browser, ganz ohne
-   Server. Wichtig, ehrlich: das schützt gegen zufälliges Entdecken/Bots, nicht gegen jemanden, der
-   gezielt den (öffentlichen) Quelltext dieser Seite ausliest. */
+   Server.
+
+   Zusätzlich (14.12.): individuelle Zugangscodes aus access.json – derselben Seite, same-origin bei
+   GitHub Pages ausgeliefert, von Kian über das separate, lokale Tool tools/access-admin.html gepflegt
+   und manuell mit hochgeladen (nie Teil des App-Builds selbst, daher auch ohne Rebuild aktualisierbar/
+   widerrufbar – die Seite ruft access.json bei jedem Laden frisch ab, nicht nur beim allerersten Mal).
+   Jeder Eintrag kann freigeschaltet/gesperrt sein, ein Ablaufdatum haben und auf bestimmte Ansichten
+   beschränkt sein (Feld "views") – diese Beschränkung ist eine reine UI-Komfortfunktion, keine echte
+   Sicherheitsgrenze: der Quelltext ist öffentlich einsehbar, wer ihn gezielt ausliest, kann sie umgehen.
+   Die eigentliche Sicherheitsgrenze bleibt der jeweils eigene Cloud-Zugang jedes Nutzers (pCloud/Google/
+   OneDrive) – darauf hat diese Zugangssperre keinen Einfluss.
+   Wichtig, ehrlich insgesamt: das schützt gegen zufälliges Entdecken/Bots und grenzt grob ein, wer die
+   Oberfläche überhaupt sieht – nicht gegen jemanden, der gezielt den (öffentlichen) Quelltext dieser
+   Seite ausliest. */
 (function () {
   const CFG = (window.WIZ_WEB && window.WIZ_WEB.gate) || null;
-  if (!CFG || !CFG.hash) return; // dieser Build hat keine Zugangssperre
+  const LS_ACCESS = 'wiz-access'; // { name, views } des zuletzt erfolgreich geprüften individuellen Codes
+
+  async function loadAccessList() {
+    try {
+      const r = await fetch('access.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return null;
+      const j = await r.json();
+      return Array.isArray(j && j.users) ? j.users : null;
+    } catch { return null; } // offline/nicht erreichbar/noch nicht hochgeladen – kein Fehler, nur kein individueller Code prüfbar
+  }
+
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+  function checkAccessEntry(u, code) {
+    if (!u || String(u.code || '').trim().toLowerCase() !== code.trim().toLowerCase()) return false;
+    if (u.enabled === false) return false;
+    if (u.expires && String(u.expires) < todayStr()) return false;
+    return true;
+  }
+
+  // Ansichts-Beschränkung anwenden: Navigation auf erlaubte Views kürzen, Direktaufruf einer gesperrten
+  // View auf die erste erlaubte umleiten. Läuft nach jedem erfolgreichen Entsperren (auch Passkey).
+  function applyViewRestriction() {
+    let acc; try { acc = JSON.parse(localStorage.getItem(LS_ACCESS) || 'null'); } catch { acc = null; }
+    const views = acc && Array.isArray(acc.views) ? acc.views : null;
+    if (!views) return; // kein individueller Code oder uneingeschränkter Zugang (Master-Passwort/Passkey) – nichts zu tun
+    const run = () => {
+      document.querySelectorAll('nav a[href^="#"], #orbmenu a[href^="#"]').forEach(a => {
+        const v = a.getAttribute('href').slice(1);
+        if (v && !views.includes(v)) a.remove();
+      });
+      const cur = (location.hash || '#zeiten').slice(1);
+      if (cur && !views.includes(cur) && views.length) location.hash = views[0];
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+    window.addEventListener('hashchange', () => {
+      const cur = (location.hash || '#zeiten').slice(1);
+      if (cur && !views.includes(cur) && views.length) location.hash = views[0];
+    });
+  }
+
+  if (!CFG || !CFG.hash) {
+    // Kein Master-Passwort für diesen Build gesetzt (GATE_PASSWORD leer) – die Zugangssperre selbst bleibt
+    // dann wie bisher aus, individuelle Codes können ohne Master-Passwort nicht geprüft werden (kein
+    // Login-Bildschirm vorhanden). Nur eine zuvor gespeicherte View-Beschränkung bleibt wirksam.
+    applyViewRestriction();
+    return;
+  }
 
   const LS_CRED = 'wiz-gate-cred';
   const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
@@ -374,7 +433,7 @@ header,.top,#top{padding-top:max(env(safe-area-inset-top),0px)}
       <h2>🔒 Wizness</h2>
       <p id="wg-msg" class="wg-msg">Zugang für diese Beta erforderlich.</p>
       <div id="wg-pkrow" hidden><button type="button" id="wg-pk" class="wg-btn wg-pri">Face ID / Touch ID</button><p class="wg-or">oder Passwort</p></div>
-      <label class="wg-field">Zugangspasswort<input type="password" id="wg-pw" autocomplete="current-password"></label>
+      <label class="wg-field">Zugangscode oder Passwort<input type="password" id="wg-pw" autocomplete="current-password"></label>
       <button type="button" id="wg-go" class="wg-btn wg-pri">Entsperren</button>
       <p id="wg-err" class="wg-err" hidden></p>
     </div>`;
@@ -401,22 +460,64 @@ header,.top,#top{padding-top:max(env(safe-area-inset-top),0px)}
     const wrap = buildUI();
     const pwInput = wrap.querySelector('#wg-pw'), goBtn = wrap.querySelector('#wg-go'), err = wrap.querySelector('#wg-err'),
       pkRow = wrap.querySelector('#wg-pkrow'), pkBtn = wrap.querySelector('#wg-pk'), msg = wrap.querySelector('#wg-msg');
-    if (localStorage.getItem(LS_CRED) && platformOk()) { pkRow.hidden = false; msg.textContent = 'Mit Face ID/Touch ID entsperren oder Passwort eingeben.'; }
+    // Personalisierter Link (Admin-Tool „Link kopieren"): #zugang:<Code> (bevorzugt, seit 14.12.) oder das ältere
+    // ?zugang=<Code> füllt den Code vor und meldet automatisch an. Der Hash-Fragment-Teil einer URL wird vom
+    // Browser nie an einen Server geschickt (auch nicht an GitHub Pages) und nie in einem Referrer-Header an
+    // Drittseiten (pCloud/Google/Microsoft beim OAuth-Redirect) mitgesendet – anders als ein Query-Parameter, der
+    // zumindest theoretisch mitgeschickt werden könnte. Trotzdem sofort aus der Adresszeile entfernen, bevor
+    // irgendeine Prüfung/Navigation läuft, damit er dort nicht einmal kurz sichtbar stehen bleibt.
+    let linkCode = '';
+    try {
+      const hm = /^#zugang:(.+)$/.exec(location.hash);
+      if (hm) { linkCode = decodeURIComponent(hm[1]); history.replaceState(null, '', location.pathname + location.search); }
+    } catch {}
+    if (!linkCode) try {
+      const qp = new URLSearchParams(location.search);
+      linkCode = qp.get('zugang') || '';
+      if (linkCode) {
+        qp.delete('zugang');
+        const qs = qp.toString();
+        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+      }
+    } catch {} // älteres ?zugang=-Format bleibt als Fallback für bereits verschickte Links funktionsfähig
+    if (localStorage.getItem(LS_CRED) && platformOk()) { pkRow.hidden = false; msg.textContent = 'Mit Face ID/Touch ID entsperren oder Zugangscode eingeben.'; }
+    else { msg.textContent = 'Zugang für diese Beta erforderlich – Zugangscode oder Passwort eingeben.'; }
     pkBtn && (pkBtn.onclick = async () => {
       err.hidden = true; pkBtn.disabled = true;
       const ok = await verifyPasskey(); pkBtn.disabled = false;
-      if (ok) reveal(); else { err.hidden = false; err.textContent = 'Face ID/Touch ID fehlgeschlagen oder abgebrochen – bitte Passwort eingeben.'; }
+      if (ok) { localStorage.removeItem(LS_ACCESS); reveal(); applyViewRestriction(); }
+      else { err.hidden = false; err.textContent = 'Face ID/Touch ID fehlgeschlagen oder abgebrochen – bitte Code/Passwort eingeben.'; }
     });
     async function tryPw() {
       err.hidden = true;
-      const ok = await checkPassword(pwInput.value || '');
-      if (!ok) { err.hidden = false; err.textContent = 'Falsches Passwort.'; pwInput.value = ''; pwInput.focus(); return; }
+      const entered = pwInput.value || '';
+
+      // 1) individuelle Zugangscodes aus access.json prüfen (same-origin, immer frisch geladen)
+      const users = await loadAccessList();
+      const hit = users && users.find(u => checkAccessEntry(u, entered));
+      if (hit) {
+        localStorage.setItem(LS_ACCESS, JSON.stringify({ name: hit.name || '', views: Array.isArray(hit.views) ? hit.views : null }));
+        await offerPasskeySetup(wrap); // Face ID merkt sich den Zugang generell, nicht den konkreten Code
+        reveal(); applyViewRestriction();
+        return;
+      }
+      if (users && users.some(u => String(u.code || '').trim().toLowerCase() === entered.trim().toLowerCase() && u.enabled === false)) {
+        err.hidden = false; err.textContent = 'Dieser Zugangscode ist gesperrt.'; pwInput.value = ''; pwInput.focus(); return;
+      }
+      if (users && users.some(u => String(u.code || '').trim().toLowerCase() === entered.trim().toLowerCase() && u.expires && String(u.expires) < todayStr())) {
+        err.hidden = false; err.textContent = 'Dieser Zugangscode ist abgelaufen.'; pwInput.value = ''; pwInput.focus(); return;
+      }
+
+      // 2) Fallback: gemeinsames Master-Passwort (uneingeschränkter Zugang, z. B. für Kian selbst)
+      const ok = await checkPassword(entered);
+      if (!ok) { err.hidden = false; err.textContent = 'Falscher Zugangscode/Passwort.'; pwInput.value = ''; pwInput.focus(); return; }
+      localStorage.removeItem(LS_ACCESS);
       await offerPasskeySetup(wrap);
-      reveal();
+      reveal(); applyViewRestriction();
     }
     goBtn.onclick = tryPw;
     pwInput.addEventListener('keydown', e => { if (e.key === 'Enter') tryPw(); });
-    pwInput.focus();
+    if (linkCode) { pwInput.value = linkCode; tryPw(); } else pwInput.focus();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
