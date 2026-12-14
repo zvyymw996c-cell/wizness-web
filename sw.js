@@ -1,7 +1,7 @@
 /* Wizness Web: einfacher Service Worker für Offline-Ansehen (Kian 14.12.: "erstmal 1" –
    nur die Oberfläche selbst offline verfügbar machen, keine Hintergrund-Synchronisation).
    Cache-Name trägt die Build-Version, damit bei jedem Update die alte Version sauber ersetzt wird. */
-const CACHE = 'wizness-1.69.2';
+const CACHE = 'wizness-1.69.3';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
