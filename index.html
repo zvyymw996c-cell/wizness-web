@@ -292,7 +292,136 @@ header,.top,#top{padding-top:max(env(safe-area-inset-top),0px)}
 #wsheet .ws-bg{position:absolute;inset:0;background:rgba(10,12,40,.45)}
 #wsheet .ws-box{position:absolute;left:0;right:0;bottom:0;background:var(--panel,#fff);color:var(--ink,#111);border-radius:18px 18px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
 #wsheet h3{margin:0 0 6px;overflow-wrap:anywhere}#wsheet .acts{margin-top:12px}
-</style><script>window.WIZ_WEB={"version": "1.72.1", "pcloudClientId": "", "googleClientId": "", "msClientId": "", "rootName": "roomami Büro"}</script><script>/* Wizness im Browser/iPhone: gleiche Schnittstelle wie die Mac-App (window.roomami), aber über mehrere
+</style><style>html{visibility:hidden}#wizgate{visibility:visible;position:fixed;inset:0;z-index:99999;background:#1c1f4a;display:grid;place-items:center;padding:20px}.wg-box{background:#fff;color:#1c1f4a;border-radius:16px;padding:28px 26px;max-width:360px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35)}.wg-box h2{margin:0 0 6px}.wg-msg{margin:0 0 16px;color:#555;font-size:14px}.wg-field{display:block;font-size:13px;color:#555;margin-bottom:14px}.wg-field input{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid #ccc;border-radius:10px;font-size:16px;box-sizing:border-box}.wg-btn{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:11px;border-radius:10px;font-weight:600;cursor:pointer;margin-top:4px}.wg-pri{background:#4B2C91;color:#fff}.wg-or{text-align:center;color:#888;font-size:12px;margin:10px 0}.wg-err{color:#b3261e;font-size:13px;margin-top:10px}.wg-ask{margin-top:18px;padding-top:16px;border-top:1px solid #eee;font-size:13px}.wg-ask .wg-btn{margin-top:8px}</style><script>window.WIZ_WEB={"version": "1.63.0", "pcloudClientId": "", "googleClientId": "", "msClientId": "", "rootName": "roomami Büro", "gate": {"salt": "acd2f9b9976732fbc3a93950b8408d06", "hash": "7ad0b9247b663d9c859b3635476fbb28277a4eddcd1c0786b2248474a05ed98c"}}</script><script>/* Wizness Web – einfache, serverlose Zugangssperre vor der eigentlichen App (Vorstufe-Schutz für die
+   Beta-Testphase, s. Betriebsanleitung). Kein eigener Server: das Passwort wird nur als gesalzener
+   SHA-256-Hash im Build mitgeliefert (window.WIZ_WEB.gate), ein Gerät kann sich zusätzlich einen
+   Passkey (Face ID/Touch ID/Windows Hello, Plattform-Authenticator) einrichten – Public Key liegt dann
+   nur lokal in diesem Browser (localStorage), die Signaturprüfung läuft komplett im Browser, ganz ohne
+   Server. Wichtig, ehrlich: das schützt gegen zufälliges Entdecken/Bots, nicht gegen jemanden, der
+   gezielt den (öffentlichen) Quelltext dieser Seite ausliest. */
+(function () {
+  const CFG = (window.WIZ_WEB && window.WIZ_WEB.gate) || null;
+  if (!CFG || !CFG.hash) return; // dieser Build hat keine Zugangssperre
+
+  const LS_CRED = 'wiz-gate-cred';
+  const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+  const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+  const sha256hex = async str => {
+    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+  };
+
+  async function checkPassword(pw) { return (await sha256hex(CFG.salt + pw)) === CFG.hash; }
+
+  function platformOk() { return !!(window.PublicKeyCredential && navigator.credentials); }
+
+  async function registerPasskey() {
+    const cred = await navigator.credentials.create({ publicKey: {
+      challenge: rnd(32), rp: { name: 'Wizness', id: location.hostname },
+      user: { id: rnd(16), name: 'wizness-zugang', displayName: 'Wizness Zugang' },
+      pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'preferred', userVerification: 'required' },
+      timeout: 60000,
+    } });
+    if (!cred.response.getPublicKey) throw new Error('Passkey ohne abrufbaren Public Key – auf diesem Gerät nicht unterstützt');
+    const pk = cred.response.getPublicKey(), alg = cred.response.getPublicKeyAlgorithm();
+    localStorage.setItem(LS_CRED, JSON.stringify({ id: b64(cred.rawId), pk: b64(pk), alg }));
+  }
+
+  // DER-kodierte ECDSA-Signatur (r,s) -> raw r||s (je 32 Byte), wie Web Crypto es für 'ECDSA' verify erwartet
+  function derToRaw(der) {
+    const b = new Uint8Array(der); let o = 2;
+    const int32 = () => { o++; let len = b[o++]; let v = b.slice(o, o + len); o += len;
+      while (v.length > 32 && v[0] === 0) v = v.slice(1);
+      if (v.length < 32) { const p = new Uint8Array(32); p.set(v, 32 - v.length); v = p; }
+      return v; };
+    const r = int32(), s = int32(); const out = new Uint8Array(64); out.set(r, 0); out.set(s, 32); return out.buffer;
+  }
+
+  async function verifyPasskey() {
+    const raw = localStorage.getItem(LS_CRED); if (!raw) return false;
+    let c; try { c = JSON.parse(raw); } catch { return false; }
+    let assertion;
+    try {
+      assertion = await navigator.credentials.get({ publicKey: {
+        challenge: rnd(32), allowCredentials: [{ id: fromB64(c.id), type: 'public-key' }],
+        userVerification: 'required', timeout: 60000,
+      } });
+    } catch { return false; }
+    if (!assertion) return false;
+    const { authenticatorData, clientDataJSON, signature } = assertion.response;
+    const hash = await crypto.subtle.digest('SHA-256', clientDataJSON);
+    const signed = new Uint8Array(authenticatorData.byteLength + hash.byteLength);
+    signed.set(new Uint8Array(authenticatorData), 0); signed.set(new Uint8Array(hash), authenticatorData.byteLength);
+    const pk = fromB64(c.pk);
+    try {
+      if (c.alg === -7) {
+        const key = await crypto.subtle.importKey('spki', pk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+        return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, derToRaw(signature), signed);
+      }
+      if (c.alg === -257) {
+        const key = await crypto.subtle.importKey('spki', pk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+        return await crypto.subtle.verify({ name: 'RSASSA-PKCS1-v1_5' }, key, signature, signed);
+      }
+    } catch { return false; }
+    return false;
+  }
+
+  function buildUI() {
+    const wrap = document.createElement('div'); wrap.id = 'wizgate';
+    wrap.innerHTML = `<div class="wg-box">
+      <h2>🔒 Wizness</h2>
+      <p id="wg-msg" class="wg-msg">Zugang für diese Beta erforderlich.</p>
+      <div id="wg-pkrow" hidden><button type="button" id="wg-pk" class="wg-btn wg-pri">Face ID / Touch ID</button><p class="wg-or">oder Passwort</p></div>
+      <label class="wg-field">Zugangspasswort<input type="password" id="wg-pw" autocomplete="current-password"></label>
+      <button type="button" id="wg-go" class="wg-btn wg-pri">Entsperren</button>
+      <p id="wg-err" class="wg-err" hidden></p>
+    </div>`;
+    document.body.appendChild(wrap);
+    return wrap;
+  }
+
+  function reveal() { const el = document.getElementById('wizgate'); if (el) el.remove(); document.documentElement.style.visibility = 'visible'; }
+
+  function offerPasskeySetup(wrap) {
+    return new Promise(async res => {
+      if (!platformOk() || localStorage.getItem(LS_CRED)) return res();
+      try { if (!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())) return res(); } catch { return res(); }
+      const ask = document.createElement('div'); ask.className = 'wg-ask';
+      ask.innerHTML = `<p>Diesen Zugang auf diesem Gerät zusätzlich per Face ID/Touch ID speichern, damit du das Passwort nicht jedes Mal eintippen musst?</p>
+        <button type="button" class="wg-btn wg-pri" id="wg-reg">Ja, einrichten</button> <button type="button" class="wg-btn" id="wg-skip">Später</button>`;
+      wrap.querySelector('.wg-box').appendChild(ask);
+      ask.querySelector('#wg-reg').onclick = async () => { try { await registerPasskey(); } catch {} ask.remove(); res(); };
+      ask.querySelector('#wg-skip').onclick = () => { ask.remove(); res(); };
+    });
+  }
+
+  function init() {
+    const wrap = buildUI();
+    const pwInput = wrap.querySelector('#wg-pw'), goBtn = wrap.querySelector('#wg-go'), err = wrap.querySelector('#wg-err'),
+      pkRow = wrap.querySelector('#wg-pkrow'), pkBtn = wrap.querySelector('#wg-pk'), msg = wrap.querySelector('#wg-msg');
+    if (localStorage.getItem(LS_CRED) && platformOk()) { pkRow.hidden = false; msg.textContent = 'Mit Face ID/Touch ID entsperren oder Passwort eingeben.'; }
+    pkBtn && (pkBtn.onclick = async () => {
+      err.hidden = true; pkBtn.disabled = true;
+      const ok = await verifyPasskey(); pkBtn.disabled = false;
+      if (ok) reveal(); else { err.hidden = false; err.textContent = 'Face ID/Touch ID fehlgeschlagen oder abgebrochen – bitte Passwort eingeben.'; }
+    });
+    async function tryPw() {
+      err.hidden = true;
+      const ok = await checkPassword(pwInput.value || '');
+      if (!ok) { err.hidden = false; err.textContent = 'Falsches Passwort.'; pwInput.value = ''; pwInput.focus(); return; }
+      await offerPasskeySetup(wrap);
+      reveal();
+    }
+    goBtn.onclick = tryPw;
+    pwInput.addEventListener('keydown', e => { if (e.key === 'Enter') tryPw(); });
+    pwInput.focus();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script><script>/* Wizness im Browser/iPhone: gleiche Schnittstelle wie die Mac-App (window.roomami), aber über mehrere
    mögliche Cloud-Anbieter (pCloud, Google Drive, OneDrive/SharePoint) statt nur pCloud.
    Jeder Treiber (PCloud/GDrive/OneDrive) implementiert dieselbe kleine Schnittstelle, ausschließlich in
    Begriffen relativer Pfade (z. B. "Sicherungen/daten_2026-01-01.json") unterhalb des Ablageordners:
