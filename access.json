@@ -7,6 +7,12 @@
       "enabled": true,
       "expires": "2026-12-15",
       "views": null
+    },
+    {
+      "code": "AKE8-SDU4",
+      "enabled": true,
+      "expires": null,
+      "views": null
     }
   ]
 }
