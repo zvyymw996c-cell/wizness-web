@@ -292,7 +292,7 @@ header,.top,#top{padding-top:max(env(safe-area-inset-top),0px)}
 #wsheet .ws-bg{position:absolute;inset:0;background:rgba(10,12,40,.45)}
 #wsheet .ws-box{position:absolute;left:0;right:0;bottom:0;background:var(--panel,#fff);color:var(--ink,#111);border-radius:18px 18px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
 #wsheet h3{margin:0 0 6px;overflow-wrap:anywhere}#wsheet .acts{margin-top:12px}
-</style><style>html{visibility:hidden}#wizgate{visibility:visible;position:fixed;inset:0;z-index:99999;background:#1c1f4a;display:grid;place-items:center;padding:20px}.wg-box{background:#fff;color:#1c1f4a;border-radius:16px;padding:28px 26px;max-width:360px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35)}.wg-box h2{margin:0 0 6px}.wg-msg{margin:0 0 16px;color:#555;font-size:14px}.wg-field{display:block;font-size:13px;color:#555;margin-bottom:14px}.wg-field input{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid #ccc;border-radius:10px;font-size:16px;box-sizing:border-box}.wg-btn{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:11px;border-radius:10px;font-weight:600;cursor:pointer;margin-top:4px}.wg-pri{background:#4B2C91;color:#fff}.wg-or{text-align:center;color:#888;font-size:12px;margin:10px 0}.wg-err{color:#b3261e;font-size:13px;margin-top:10px}.wg-ask{margin-top:18px;padding-top:16px;border-top:1px solid #eee;font-size:13px}.wg-ask .wg-btn{margin-top:8px}</style><script>window.WIZ_WEB={"version": "1.64.0", "pcloudClientId": "", "googleClientId": "", "msClientId": "", "rootName": "roomami Büro", "gate": {"salt": "c18ab9adba61e3aef633e1288ecfe072", "hash": "5822fc248ab08e2af8c5a9800116488cf3934567c72f26f3ff5698b445613d64"}}</script><script>/* Wizness Web – einfache, serverlose Zugangssperre vor der eigentlichen App (Vorstufe-Schutz für die
+</style><style>html{visibility:hidden}#wizgate{visibility:visible;position:fixed;inset:0;z-index:99999;background:#1c1f4a;display:grid;place-items:center;padding:20px}.wg-box{background:#fff;color:#1c1f4a;border-radius:16px;padding:28px 26px;max-width:360px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35)}.wg-box h2{margin:0 0 6px}.wg-msg{margin:0 0 16px;color:#555;font-size:14px}.wg-field{display:block;font-size:13px;color:#555;margin-bottom:14px}.wg-field input{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid #ccc;border-radius:10px;font-size:16px;box-sizing:border-box}.wg-btn{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:11px;border-radius:10px;font-weight:600;cursor:pointer;margin-top:4px}.wg-pri{background:#4B2C91;color:#fff}.wg-or{text-align:center;color:#888;font-size:12px;margin:10px 0}.wg-err{color:#b3261e;font-size:13px;margin-top:10px}.wg-ask{margin-top:18px;padding-top:16px;border-top:1px solid #eee;font-size:13px}.wg-ask .wg-btn{margin-top:8px}</style><script>window.WIZ_WEB={"version": "1.65.0", "pcloudClientId": "", "googleClientId": "", "msClientId": "", "rootName": "", "gate": {"salt": "efbe518e78545da11371b4687cc838a9", "hash": "0390b2845d0e249a89096097ea94b37522fbb3d2f494ac24fecceb90beaa4f9d"}}</script><script>/* Wizness Web – einfache, serverlose Zugangssperre vor der eigentlichen App (Vorstufe-Schutz für die
    Beta-Testphase, s. Betriebsanleitung). Kein eigener Server: das Passwort wird nur als gesalzener
    SHA-256-Hash im Build mitgeliefert (window.WIZ_WEB.gate), ein Gerät kann sich zusätzlich einen
    Passkey (Face ID/Touch ID/Windows Hello, Plattform-Authenticator) einrichten – Public Key liegt dann
@@ -433,7 +433,11 @@ header,.top,#top{padding-top:max(env(safe-area-inset-top),0px)}
 (() => {
   const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
   const CFG = window.WIZ_WEB || {};
-  const ROOTNAME = CFG.rootName || 'roomami Büro';
+  // Kian 14.12.: Ordnername ist editierbar (localStorage je Browser), nicht mehr hart verdrahtet – "roomami Büro"
+  // war Kians eigener Ordnername, soll aber keine Namensempfehlung für andere Testuser sein.
+  const DEFAULT_ROOT = CFG.rootName || 'Wizness';
+  const rootName = () => LS.get('wiz-root-name') || DEFAULT_ROOT;
+  const setRootName = v => LS.set('wiz-root-name', nfc(v || '').trim() || DEFAULT_ROOT);
   const nfc = s => String(s || '').normalize('NFC');
   const same = (a, b) => nfc(a).toLowerCase() === nfc(b).toLowerCase();
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -480,8 +484,8 @@ header,.top,#top{padding-top:max(env(safe-area-inset-top),0px)}
     }
     async function findRootPath() {
       if (rootPath) return rootPath;
-      const hit = (await list0('/')).find(e => e.isfolder && same(e.name, ROOTNAME));
-      if (!hit) throw new PcErr(`Ordner „${ROOTNAME}“ in deinem pCloud nicht gefunden`, 'noroot');
+      const hit = (await list0('/')).find(e => e.isfolder && same(e.name, rootName()));
+      if (!hit) throw new PcErr(`Ordner „${rootName()}“ in deinem pCloud nicht gefunden`, 'noroot');
       rootPath = '/' + hit.name; LS.set('wiz-pc-root', rootPath); return rootPath;
     }
     async function resolveAbs(rel, mustExist = true) {
@@ -509,13 +513,16 @@ header,.top,#top{padding-top:max(env(safe-area-inset-top),0px)}
         const draw = () => {
           if (!main) return;
           main.innerHTML = `<div class="panel bootp"><h2>Mit pCloud verbinden</h2>
-            <p>Wizness liest und speichert dieselben Daten wie am Mac – den Ordner <code>${esc(ROOTNAME)}</code> in deinem pCloud. Die Anmeldung läuft direkt bei pCloud, Wizness sieht dein Passwort nicht.</p>
+            <p>Wizness liest und speichert deine Daten in einem eigenen Ordner in deinem pCloud. Die Anmeldung läuft direkt bei pCloud, Wizness sieht dein Passwort nicht.</p>
+            <label>Name des Ablageordners<input id="w-root" value="${esc(rootName())}" autocomplete="off" inputmode="text"></label>
+            <p class="muted small">Wird in deinem pCloud angelegt bzw. verwendet, falls er schon existiert.</p>
             ${msg ? `<p class="alarm">${esc(msg)}</p>` : ''}
             ${CFG.pcloudClientId ? '' : `<label>pCloud-App-Kennung (Client ID)<input id="w-cid" value="${esc(clientId())}" autocomplete="off" inputmode="text"></label>
             <p class="muted small">Einmalig: unter docs.pcloud.com → My applications erstellt. Weiterleitungsadresse dort: <code>${esc(redirect())}</code></p>`}
             <div class="acts"><button class="btn pri" id="w-login">Bei pCloud anmelden</button><button class="btn" id="w-back">Anderen Anbieter wählen</button></div></div>`;
           document.getElementById('w-login').onclick = () => {
             const cid = CFG.pcloudClientId || (document.getElementById('w-cid')?.value || '').trim(); if (!cid) return;
+            setRootName(document.getElementById('w-root')?.value);
             LS.set('wiz-pc-client', cid);
             location.href = 'https://my.pcloud.com/oauth2/authorize?' + new URLSearchParams({ client_id: cid, response_type: 'token', redirect_uri: redirect() });
           };
@@ -534,14 +541,14 @@ header,.top,#top{padding-top:max(env(safe-area-inset-top),0px)}
       logout() { LS.del('wiz-pc-token'); LS.del('wiz-pc-root'); },
       findRoot: () => findRootPath(),
       async createRoot() {
-        const j = await api('createfolderifnotexists', { path: '/' + nfc(ROOTNAME) });
+        const j = await api('createfolderifnotexists', { path: '/' + nfc(rootName()) });
         rootPath = '/' + j.metadata.name; LS.set('wiz-pc-root', rootPath); listCache.delete('/');
         await this.ensureDir('Sicherungen');
         const stamp = new Date().toISOString();
         const json = JSON.stringify({ app: 'roomami-buero', version: 1, saved: stamp, docs: {} }, null, 1);
         await this.upload('daten.json', new TextEncoder().encode(json));
       },
-      rootLabel: () => 'pCloud: /pCloud Drive/' + (rootPath ? rootPath.slice(1) : ROOTNAME),
+      rootLabel: () => 'pCloud: /pCloud Drive/' + (rootPath ? rootPath.slice(1) : rootName()),
       openRootUrl: () => 'https://my.pcloud.com/',
       async list(rel) {
         const abs = rel ? await resolveAbs(rel) : await findRootPath();
@@ -600,8 +607,8 @@ header,.top,#top{padding-top:max(env(safe-area-inset-top),0px)}
     }
     async function findRootId() {
       if (rootId) return rootId;
-      const hits = await children('root', ROOTNAME, true);
-      if (!hits.length) throw new PcErr(`Ordner „${ROOTNAME}“ in deinem Google Drive nicht gefunden`, 'noroot');
+      const hits = await children('root', rootName(), true);
+      if (!hits.length) throw new PcErr(`Ordner „${rootName()}“ in deinem Google Drive nicht gefunden`, 'noroot');
       rootId = hits[0].id; LS.set('wiz-gd-root', rootId); return rootId;
     }
     async function idOf(rel, createMissing) {
@@ -645,13 +652,16 @@ header,.top,#top{padding-top:max(env(safe-area-inset-top),0px)}
         const draw = () => {
           if (!main) return;
           main.innerHTML = `<div class="panel bootp"><h2>Mit Google Drive verbinden</h2>
-            <p>Wizness liest und speichert den Ordner <code>${esc(ROOTNAME)}</code> in deinem Google Drive. Die Anmeldung läuft direkt bei Google.</p>
+            <p>Wizness liest und speichert deine Daten in einem eigenen Ordner in deinem Google Drive. Die Anmeldung läuft direkt bei Google.</p>
+            <label>Name des Ablageordners<input id="w-root" value="${esc(rootName())}" autocomplete="off" inputmode="text"></label>
+            <p class="muted small">Wird in deinem Google Drive angelegt bzw. verwendet, falls er schon existiert.</p>
             ${msg ? `<p class="alarm">${esc(msg)}</p>` : ''}
             ${CFG.googleClientId ? '' : `<label>Google-OAuth-Client-ID<input id="w-cid" value="${esc(clientId())}" autocomplete="off" inputmode="text"></label>
             <p class="muted small">Einmalig: in der Google-Cloud-Console → APIs &amp; Dienste → Anmeldedaten erstellt (Typ „Webanwendung“). Weiterleitungsadresse dort: <code>${esc(redirect())}</code>. Solange die OAuth-Zustimmungsseite auf „Test“ steht, muss jeder Tester dort als Testnutzer eingetragen sein.</p>`}
             <div class="acts"><button class="btn pri" id="w-login">Bei Google anmelden</button><button class="btn" id="w-back">Anderen Anbieter wählen</button></div></div>`;
           document.getElementById('w-login').onclick = () => {
             const cid = CFG.googleClientId || (document.getElementById('w-cid')?.value || '').trim(); if (!cid) return;
+            setRootName(document.getElementById('w-root')?.value);
             LS.set('wiz-gd-client', cid);
             location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
               client_id: cid, response_type: 'token', redirect_uri: redirect(), include_granted_scopes: 'true', prompt: 'consent',
@@ -673,14 +683,14 @@ header,.top,#top{padding-top:max(env(safe-area-inset-top),0px)}
       logout() { LS.del('wiz-gd-token'); LS.del('wiz-gd-root'); },
       findRoot: () => findRootId(),
       async createRoot() {
-        const j = await api('/files', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nfc(ROOTNAME), mimeType: 'application/vnd.google-apps.folder', parents: ['root'] }) });
+        const j = await api('/files', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nfc(rootName()), mimeType: 'application/vnd.google-apps.folder', parents: ['root'] }) });
         rootId = j.id; LS.set('wiz-gd-root', rootId); idCache.clear();
         await this.ensureDir('Sicherungen');
         const stamp = new Date().toISOString();
         const json = JSON.stringify({ app: 'roomami-buero', version: 1, saved: stamp, docs: {} }, null, 1);
         await this.upload('daten.json', new TextEncoder().encode(json));
       },
-      rootLabel: () => 'Google Drive: ' + ROOTNAME,
+      rootLabel: () => 'Google Drive: ' + rootName(),
       openRootUrl: () => 'https://drive.google.com/drive/my-drive',
       async list(rel) {
         const id = rel ? await mustId(rel) : await findRootId();
@@ -722,7 +732,7 @@ header,.top,#top{padding-top:max(env(safe-area-inset-top),0px)}
     const clientId = () => CFG.msClientId || LS.get('wiz-od-client') || '';
     const GRAPH = 'https://graph.microsoft.com/v1.0';
     const encPath = rel => String(rel || '').split('/').filter(Boolean).map(encodeURIComponent).join('/');
-    const rootKey = rel => rel ? `${ROOTNAME}/${rel}` : ROOTNAME;
+    const rootKey = rel => rel ? `${rootName()}/${rel}` : rootName();
 
     async function api(path, opts = {}) {
       const r = await fetch(GRAPH + path, { ...opts, headers: { ...(opts.headers || {}), Authorization: 'Bearer ' + token() } });
@@ -739,12 +749,15 @@ header,.top,#top{padding-top:max(env(safe-area-inset-top),0px)}
         const draw = () => {
           if (!main) return;
           main.innerHTML = `<div class="panel bootp"><h2>Mit OneDrive verbinden</h2>
-            <p>Wizness liest und speichert den Ordner <code>${esc(ROOTNAME)}</code> in deinem OneDrive. Die Anmeldung läuft direkt bei Microsoft. (SharePoint-Dokumentbibliotheken sind noch nicht wählbar – nur das persönliche/geschäftliche OneDrive des angemeldeten Kontos.)</p>
+            <p>Wizness liest und speichert deine Daten in einem eigenen Ordner in deinem OneDrive. Die Anmeldung läuft direkt bei Microsoft. (SharePoint-Dokumentbibliotheken sind noch nicht wählbar – nur das persönliche/geschäftliche OneDrive des angemeldeten Kontos.)</p>
+            <label>Name des Ablageordners<input id="w-root" value="${esc(rootName())}" autocomplete="off" inputmode="text"></label>
+            <p class="muted small">Wird in deinem OneDrive angelegt bzw. verwendet, falls er schon existiert.</p>
             ${msg ? `<p class="alarm">${esc(msg)}</p>` : ''}
             ${CFG.msClientId ? '' : `<label>Azure-App-Client-ID<input id="w-cid" value="${esc(clientId())}" autocomplete="off" inputmode="text"></label>
             <p class="muted small">Einmalig: im Azure-Portal → App-Registrierungen erstellt (Typ „Single-page application“). Weiterleitungsadresse dort: <code>${esc(redirect())}</code>, API-Berechtigung „Files.ReadWrite“.</p>`}
             <div class="acts"><button class="btn pri" id="w-login">Bei Microsoft anmelden</button><button class="btn" id="w-back">Anderen Anbieter wählen</button></div></div>`;
           document.getElementById('w-login').onclick = () => {
+            setRootName(document.getElementById('w-root')?.value);
             const cid = CFG.msClientId || (document.getElementById('w-cid')?.value || '').trim(); if (!cid) return;
             LS.set('wiz-od-client', cid);
             location.href = 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?' + new URLSearchParams({
@@ -764,15 +777,15 @@ header,.top,#top{padding-top:max(env(safe-area-inset-top),0px)}
       },
       hasToken: () => !!token(),
       logout() { LS.del('wiz-od-token'); },
-      async findRoot() { try { await api(`/me/drive/root:/${encPath(ROOTNAME)}`); } catch (e) { if (e.code === 404) throw new PcErr(`Ordner „${ROOTNAME}“ in deinem OneDrive nicht gefunden`, 'noroot'); throw e; } },
+      async findRoot() { try { await api(`/me/drive/root:/${encPath(rootName())}`); } catch (e) { if (e.code === 404) throw new PcErr(`Ordner „${rootName()}“ in deinem OneDrive nicht gefunden`, 'noroot'); throw e; } },
       async createRoot() {
-        await api('/me/drive/root/children', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nfc(ROOTNAME), folder: {}, '@microsoft.graph.conflictBehavior': 'fail' }) });
+        await api('/me/drive/root/children', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nfc(rootName()), folder: {}, '@microsoft.graph.conflictBehavior': 'fail' }) });
         await this.ensureDir('Sicherungen');
         const stamp = new Date().toISOString();
         const json = JSON.stringify({ app: 'roomami-buero', version: 1, saved: stamp, docs: {} }, null, 1);
         await this.upload('daten.json', new TextEncoder().encode(json));
       },
-      rootLabel: () => 'OneDrive: ' + ROOTNAME,
+      rootLabel: () => 'OneDrive: ' + rootName(),
       openRootUrl: () => 'https://onedrive.live.com/',
       async list(rel) {
         const j = await api(`/me/drive/root:/${encPath(rootKey(rel))}:/children?$select=name,folder,size,lastModifiedDateTime`);
@@ -818,7 +831,7 @@ header,.top,#top{padding-top:max(env(safe-area-inset-top),0px)}
     const draw = () => {
       if (!main) return;
       main.innerHTML = `<div class="panel bootp"><h2>Speicherort wählen</h2>
-        <p>Wo liegen deine Wizness-Daten (der Ordner „${esc(ROOTNAME)}“)?</p>
+        <p>Wo liegen deine Wizness-Daten (der Ordner „${esc(rootName())}“)?</p>
         <div class="acts" style="flex-direction:column;align-items:stretch">
           ${Object.values(PROVIDERS).map(d => `<button type="button" class="btn pri" data-prov="${d.id}" style="margin-bottom:8px">${esc(d.label)}</button>`).join('')}
         </div></div>`;
@@ -835,7 +848,7 @@ header,.top,#top{padding-top:max(env(safe-area-inset-top),0px)}
       if (!main) return;
       main.innerHTML = `<div class="panel bootp"><h2>Ablageordner einrichten</h2>
         <p>${esc(msg)}</p>
-        <p>Wizness legt den Ordner <code>${esc(ROOTNAME)}</code> bei ${esc(d.label)} an und startet dort mit einer leeren Ablage.</p>
+        <p>Wizness legt den Ordner <code>${esc(rootName())}</code> bei ${esc(d.label)} an und startet dort mit einer leeren Ablage.</p>
         <div class="acts"><button class="btn pri" id="w-setup">Ordner jetzt anlegen</button><button class="btn" id="w-relogin">Anderes Konto/Anbieter</button></div></div>`;
       document.getElementById('w-setup').onclick = async ev => {
         const b = ev.target; b.disabled = true; const t0 = b.textContent; b.textContent = 'Lege an …';
