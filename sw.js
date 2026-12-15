@@ -1,7 +1,7 @@
 /* Wizness Web: einfacher Service Worker für Offline-Ansehen (Kian 14.12.: "erstmal 1" –
    nur die Oberfläche selbst offline verfügbar machen, keine Hintergrund-Synchronisation).
    Cache-Name trägt die Build-Version, damit bei jedem Update die alte Version sauber ersetzt wird. */
-const CACHE = 'wizness-1.70.4';
+const CACHE = 'wizness-1.70.5';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -25,6 +25,22 @@ self.addEventListener('fetch', e => {
     e.respondWith(
       fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })
         .catch(() => caches.match(req).then(r => r || caches.match('./')))
+    );
+    return;
+  }
+
+  // access.json (individuelle Zugangscodes, 15.12.-Fix): NIE per Cache-first ausliefern. gate.js ruft diese
+  // Datei bewusst mit {cache:'no-store'} ab, weil sie sich jederzeit widerrufbar/änderbar sein soll (s. Kommentar
+  // dort) – das greift aber nicht, wenn der Service Worker den fetch-Request vorher abfängt und aus seinem
+  // eigenen Cache beantwortet (das ignoriert den Cache-Mode des ursprünglichen Requests komplett). Vorher lief
+  // access.json über denselben Cache-first-Zweig wie Icons/Bibliotheken unten – ein frisch angelegter oder
+  // geänderter Zugangscode wurde dadurch auf einem Gerät, das die Seite schon einmal geladen hatte, u. U. erst
+  // nach einem zweiten Reload (Hintergrund-Aktualisierung) erkannt, nicht sofort. Immer Netzwerk zuerst versuchen,
+  // nur bei fehlender Verbindung auf eine zwischengespeicherte Kopie zurückfallen (Offline-Ansehen bleibt erhalten).
+  if (url.pathname.endsWith('/access.json') || url.pathname === '/access.json') {
+    e.respondWith(
+      fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; })
+        .catch(() => caches.match(req))
     );
     return;
   }
