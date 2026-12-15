@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "licenseEnforced": true,
   "users": [
     {
@@ -11,7 +11,13 @@
     {
       "code": "AKE8-SDU4",
       "enabled": true,
-      "expires": null,
+      "expires": "2026-12-16",
+      "views": null
+    },
+    {
+      "code": "XB5G-TK3V",
+      "enabled": true,
+      "expires": "2026-12-17",
       "views": null
     }
   ]
