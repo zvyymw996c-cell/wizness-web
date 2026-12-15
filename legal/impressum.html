@@ -22,31 +22,35 @@
 <div class="wrap">
   <a class="back" href="javascript:history.back()">&larr; Zurück</a>
   <h1>Impressum</h1>
-  <p class="note">Entwurf, keine Rechtsberatung. Wird vor Nutzung außerhalb der Beta-Testphase anwaltlich geprüft.</p>
 
   <h2>Angaben gemäß § 5 DDG (vormals TMG)</h2>
-  <p>Kian Giahi Saravani<br>roomami<br>Wilhelm-Drexelius-Weg 2<br>22307 Hamburg<br>Deutschland</p>
+  <p><img src="img/anschrift.png" alt="Anbieterkennzeichnung – Name und Anschrift" width="216" height="104"></p>
+  <p style="font-size:0.85em;color:#a89bc9">(Name und Anschrift sind als Bild hinterlegt – vollständig lesbar, aber nicht automatisiert aus dem Quelltext auslesbar.)</p>
 
   <h2>Kontakt</h2>
-  <p>E-Mail: <a href="mailto:kian@roomami.de">kian@roomami.de</a></p>
-
-  <h2>Vertretungsberechtigt / inhaltlich verantwortlich</h2>
-  <p>Kian Giahi Saravani (Einzelunternehmer/Freiberufler)<br>Anschrift wie oben</p>
-
-  <h2>Umsatzsteuer</h2>
-  <p class="ph">[USt-IdNr. bzw. Kleinunternehmer-Hinweis nach § 19 UStG – wird noch ergänzt]</p>
+  <p>E-Mail: <a id="ct-mail" href="#">bitte JavaScript aktivieren, um die Adresse anzuzeigen</a></p>
+  <script>
+  (function(){
+    // E-Mail absichtlich nicht im Klartext im Quelltext (datensparsam, erschwert automatisiertes Auslesen durch
+    // Scraper/Spam-Bots) – wird erst beim Laden im Browser zusammengesetzt. Für Besucher ganz normal nutzbar.
+    var u = [109,97,105,108], d = [107,105,97,110,103,105,97,104,105,46,100,101];
+    var addr = String.fromCharCode.apply(null, u) + '@' + String.fromCharCode.apply(null, d);
+    var a = document.getElementById('ct-mail');
+    a.href = 'mailto:' + addr; a.textContent = addr;
+  })();
+  </script>
 
   <h2>Streitschlichtung</h2>
-  <p>Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit: <a href="https://ec.europa.eu/consumers/odr/" target="_blank" rel="noopener">ec.europa.eu/consumers/odr</a>. Kian ist nicht verpflichtet und nicht bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+  <p>Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit: <a href="https://ec.europa.eu/consumers/odr/" target="_blank" rel="noopener">ec.europa.eu/consumers/odr</a>. Wir sind nicht verpflichtet und nicht bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
 
   <h2>Haftung für Inhalte</h2>
-  <p>Als Diensteanbieter ist Kian gemäß § 7 Abs. 1 DDG für eigene Inhalte auf dieser Seite nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8–10 DDG besteht jedoch keine Verpflichtung, übermittelte oder gespeicherte fremde Informationen zu überwachen. Bei Bekanntwerden von Rechtsverletzungen werden betroffene Inhalte umgehend entfernt.</p>
+  <p>Als Diensteanbieter sind wir gemäß § 7 Abs. 1 DDG für eigene Inhalte auf dieser Seite nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8–10 DDG besteht jedoch keine Verpflichtung, übermittelte oder gespeicherte fremde Informationen zu überwachen. Bei Bekanntwerden von Rechtsverletzungen werden betroffene Inhalte umgehend entfernt.</p>
 
   <h2>Haftung für Links</h2>
-  <p>Das Angebot kann Links zu externen Websites Dritter enthalten (z. B. pCloud, Google, Microsoft im Rahmen der OAuth-Anmeldung), auf deren Inhalte Kian keinen Einfluss hat. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter verantwortlich.</p>
+  <p>Das Angebot kann Links zu externen Websites Dritter enthalten (z. B. pCloud, Google, Microsoft im Rahmen der OAuth-Anmeldung), auf deren Inhalte wir keinen Einfluss haben. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter verantwortlich.</p>
 
   <h2>Urheberrecht</h2>
-  <p>Die durch Kian erstellten Inhalte und Werke auf dieser Seite unterliegen dem deutschen Urheberrecht. Vervielfältigung, Bearbeitung, Verbreitung außerhalb der Grenzen des Urheberrechts bedürfen der schriftlichen Zustimmung.</p>
+  <p>Die von uns erstellten Inhalte und Werke auf dieser Seite unterliegen dem deutschen Urheberrecht. Vervielfältigung, Bearbeitung, Verbreitung außerhalb der Grenzen des Urheberrechts bedürfen der schriftlichen Zustimmung.</p>
 </div>
 </body>
 </html>
