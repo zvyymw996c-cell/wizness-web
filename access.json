@@ -1,24 +1,20 @@
 {
-  "updated": "2026-12-15",
+  "updated": "2026-12-17",
   "licenseEnforced": true,
   "users": [
     {
-      "code": "VY7K-NL8L",
       "enabled": true,
-      "expires": "2026-12-20",
-      "views": null
+      "expires": "2027-01-31",
+      "views": null,
+      "hash": "d3c55487791077da0df123308a7ccdcd11c984c54ccf953416a87ae2f323d611",
+      "einloesenBis": "2026-12-24"
     },
     {
-      "code": "AKE8-SDU4",
       "enabled": true,
-      "expires": "2026-12-20",
-      "views": null
-    },
-    {
-      "code": "XB5G-TK3V",
-      "enabled": true,
-      "expires": "2026-12-20",
-      "views": null
+      "expires": "2027-01-31",
+      "views": null,
+      "hash": "a5d18c68df6afcf3b401749292534a7c5af5b9fd53f97342b05955077ee2b433",
+      "einloesenBis": "2026-12-24"
     }
   ]
 }
