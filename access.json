@@ -15,6 +15,13 @@
       "views": null,
       "hash": "a5d18c68df6afcf3b401749292534a7c5af5b9fd53f97342b05955077ee2b433",
       "einloesenBis": "2026-12-24"
+    },
+    {
+      "enabled": true,
+      "expires": "2027-01-31",
+      "views": null,
+      "hash": "2dbc04022e030746de1558a099f924beacb3a076bd4595aecba338af5352a321",
+      "einloesenBis": "2026-12-24"
     }
   ]
 }
