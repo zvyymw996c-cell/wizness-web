@@ -1,7 +1,7 @@
 /* Minutry Web: einfacher Service Worker für Offline-Ansehen (
    nur die Oberfläche selbst offline verfügbar machen, keine Hintergrund-Synchronisation).
    Cache-Name trägt die Build-Version, damit bei jedem Update die alte Version sauber ersetzt wird. */
-const CACHE = 'minutry-2.5.8';
+const CACHE = 'minutry-2.7.1';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
